@@ -89,6 +89,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.kusto_iothub_data_connections : (
+        length(trimspace(v.location)) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.kusto_iothub_data_connections : (
         (can(regex("^[a-z][a-z0-9\\-]+$", v.cluster_name))) && (length(v.cluster_name) >= 4 && length(v.cluster_name) <= 22)
       )
     ])
@@ -140,7 +148,7 @@ EOT
         v.data_format == null || (contains(["APACHEAVRO", "AVRO", "CSV", "JSON", "MULTIJSON", "ORC", "PARQUET", "PSV", "RAW", "SCSV", "SINGLEJSON", "SOHSV", "TSV", "TSVE", "TXT", "W3CLOGFILE"], v.data_format))
       )
     ])
-    error_message = "must be one of: APACHEAVRO, AVRO, CSV, JSON, MULTIJSON, ORC, PARQUET, PSV, RAW, SCSV, SINGLEJSON, SOHSV, TSV, TSVE, TXT, W3CLOGFILE"
+    error_message = "must be one of: \"APACHEAVRO\", \"AVRO\", \"CSV\", \"JSON\", \"MULTIJSON\", \"ORC\", \"PARQUET\", \"PSV\", \"RAW\", \"SCSV\", \"SINGLEJSON\", \"SOHSV\", \"TSV\", \"TSVE\", \"TXT\", \"W3CLOGFILE\""
   }
   validation {
     condition = alltrue([
@@ -148,7 +156,7 @@ EOT
         v.database_routing_type == null || (contains(["Multi", "Single"], v.database_routing_type))
       )
     ])
-    error_message = "must be one of: Multi, Single"
+    error_message = "must be one of: \"Multi\", \"Single\""
   }
   validation {
     condition = alltrue([
@@ -158,6 +166,6 @@ EOT
     ])
     error_message = "must not be empty"
   }
-  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 3 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
